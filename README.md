@@ -1,7 +1,9 @@
 ## Status definition
 
 OK - No issues raised
+
 SKIP - Skipped due to no meaningful change
+
 ODD - Has behavior that is ODD, not a bug though, just something worth noting
 
 ## Commits to test
@@ -886,6 +888,5 @@ Test if commands can be invoked as expected
 ```
 
 </details>
-
 
 ### Test Firepit buils - TODO
