@@ -384,7 +384,22 @@ Issues? Report them at https://github.com/firebase/firebase-tools/issues and att
 Commit Message: feat(deps)!: drop Node 20 and upgrade Google Cloud dependencies (#11589)
 
 <details>
-    <summary></summary>
+    <summary>this works, but the message is misleading `upgrade Node.js to version >=22.0.0 || >=24.0.0`, need to include `>=26.0.0`</summary>
+
+`node -v`
+
+```
+$ node -v
+v20.20.2
+```
+
+`firebase --version`
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js --version
+Firebase CLI v15.39.0 is incompatible with Node.js v20.20.2 Please upgrade Node.js to version >=22.0.0 || >=24.0.0
+```
+
 </details>
 
 ### b83f2202a137aaa8c7e35ee18d69f4b851fec886 - SKIP
