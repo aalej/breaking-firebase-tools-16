@@ -379,7 +379,7 @@ Issues? Report them at https://github.com/firebase/firebase-tools/issues and att
 
 </details>
 
-### cdfb236830d25b0c4cce384a66fff800d77fc823 - TODO
+### cdfb236830d25b0c4cce384a66fff800d77fc823 - OK slightly ODD
 
 Commit Message: feat(deps)!: drop Node 20 and upgrade Google Cloud dependencies (#11589)
 
