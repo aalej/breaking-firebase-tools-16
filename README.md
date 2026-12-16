@@ -207,7 +207,7 @@ Error: Extensions Emulator is running but Functions emulator is not. This should
 PR - https://github.com/firebase/firebase-tools/pull/11752
 
 <details>
-    <summary>the Extention Emulator error no longer appears when starting the emulators</summary
+    <summary>the Extention Emulator error no longer appears when starting the emulators</summary>
 
 ```
 $ node /Users/USERNAME/Desktop/firebase-tools/git-clone/firebase-tools/lib/bin/firebase.js emulators:start --project demo-project
