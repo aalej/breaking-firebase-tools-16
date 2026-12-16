@@ -12,6 +12,12 @@ FIXED - Something was done to update the behavior
 
 ```json
 {
+  "813ae46e925242cab49b264c1555c2ab0f732064$": "fix(emulators): fail fast with functions config error instead of starting Extensions emulator without Functions (#11752)",
+  "41807fc25a47cdaea55d4ef787a24b4fe44deb08$": "feat!: remove deprecated top-level firebase and rules keys from firebase.json (#11748)",
+  "7428ba4387c60d45c5cce372b39835d898d907d3$": "feat(apphosting)!: remove deprecated --location flag from builds and rollouts commands (#11742)",
+  "680729c070cd282dbde4d9426a8f9b6966a35b08$": "refactor(database)!: remove rtdbmanagement experiment and always display table output (#11741)",
+  "596a5440a61be7e6e3e3afa419f1aaedae6b31ee$": "Merge branch 'main' into next",
+  "075cbe91fffb3c8a2410acd80a34a7f15b1477de$": "chore(dart)!: remove support for Dart < 3.13.3 (#11731)",
   "5b619c4dcaa2c967c323196a7d2997979cf59e18$": "fix!: add validation for names of task queue funcs (#10834)",
   "bf4538ce300329a44bc93529f7c5a6e57351d8c0$": "Merge branch 'main' into next",
   "61fe8f2c2cacd5651852995d69b93959f0d53c01$": "feat(cli): add Command.deprecated(message) and deprecate ext commands (#11643)",
@@ -33,6 +39,373 @@ FIXED - Something was done to update the behavior
 ```
 
 ## Testing commits + misc
+
+### 813ae46e925242cab49b264c1555c2ab0f732064 - OK
+
+Commit Message: fix(emulators): fail fast with functions config error instead of starting Extensions emulator without Functions (#11752)
+
+This fixed an issue with commit - 79512a1241843a5ed8456249f68f004e246d1575
+
+PR - https://github.com/firebase/firebase-tools/pull/11752
+
+### 41807fc25a47cdaea55d4ef787a24b4fe44deb08 - ODD
+
+Commit Message: feat!: remove deprecated top-level firebase and rules keys from firebase.json (#11748)
+
+<details>
+    <summary>the fields are no longer used, but they silently no-op which might be confusing</summary>
+
+With `rules` only
+
+```
+{
+  "rules": "database.rules.json"
+}
+```
+
+deployment fails with
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js deploy --project PROJECT_ID
+
+Error: Cannot understand what targets to deploy/serve.
+```
+
+With another product like `firestore`, RTDB rules deployment is silently skipped
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js deploy --project PROJECT_ID
+
+=== Deploying to 'PROJECT_ID'...
+
+i  deploying firestore
+i  firestore: ensuring required API firestore.googleapis.com is enabled...
+i  firestore: ensuring required API firestore.googleapis.com is enabled...
+i  firestore: reading indexes from firestore.indexes.json...
+i  cloud.firestore: checking firestore.rules for compilation errors...
+✔  cloud.firestore: rules file firestore.rules compiled successfully
+i  firestore: uploading rules firestore.rules...
+i  firestore: deploying indexes...
+✔  firestore: deployed indexes in firestore.indexes.json successfully for (default) database
+✔  firestore: released rules firestore.rules to cloud.firestore
+
+✔  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/PROJECT_ID/overview
+```
+
+</details>
+
+### 7428ba4387c60d45c5cce372b39835d898d907d3 - SKIP
+
+Commit Message: feat(apphosting)!: remove deprecated --location flag from builds and rollouts commands (#11742)
+
+Reading through the PR, these commands are gated behind the `internaltesting` experiment, so users are not expected to encounter this
+
+### 680729c070cd282dbde4d9426a8f9b6966a35b08 - OK
+
+Commit Message: refactor(database)!: remove rtdbmanagement experiment and always display table output (#11741)
+
+<details>
+    <summary>`database:instances:list` outputs a table - ok</summary>
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js database:instances:list --project PROJECT_ID
+✔ Preparing the list of your Firebase Realtime Database instances
+┌───────────────────────────────────┬──────────────┬──────────────────┬────────┐
+│ Database Instance Name            │ Location     │ Type             │ State  │
+├───────────────────────────────────┼──────────────┼──────────────────┼────────┤
+│ PROJECT_ID-default-rtdb │ us-central1  │ DEFAULT_DATABASE │ ACTIVE │
+├───────────────────────────────────┼──────────────┼──────────────────┼────────┤
+│ PROJECT_ID-private      │ europe-west1 │ USER_DATABASE    │ ACTIVE │
+├───────────────────────────────────┼──────────────┼──────────────────┼────────┤
+│ PROJECT_ID-spare        │ us-central1  │ USER_DATABASE    │ ACTIVE │
+└───────────────────────────────────┴──────────────┴──────────────────┴────────┘
+3 database instance(s) total.
+```
+
+</details>
+
+<details>
+    <summary>`rtdbmanagement` experiment does not exist - ok</summary>
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js experiments:describe rtdbmanagement
+
+Error: Cannot find experiment rtdbmanagement
+```
+
+</details>
+
+### 596a5440a61be7e6e3e3afa419f1aaedae6b31ee - SKIP
+
+Commit Message: Merge branch 'main' into next
+
+### 075cbe91fffb3c8a2410acd80a34a7f15b1477de - OK
+
+Commit Message: chore(dart)!: remove support for Dart < 3.13.3 (#11731)
+
+<details>
+    <summary>deployments that use Dart 3.12.2 fail with unsupported error - ok</summary>
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js deploy --only functions --project PROJECT_ID
+
+=== Deploying to 'PROJECT_ID'...
+
+i  deploying functions
+i  functions: preparing codebase default for deployment
+i  functions: ensuring required API cloudfunctions.googleapis.com is enabled...
+i  functions: ensuring required API cloudbuild.googleapis.com is enabled...
+i  artifactregistry: ensuring required API artifactregistry.googleapis.com is enabled...
+
+Error: Dart SDK version 3.12.2 is not supported. Firebase Functions for Dart requires Dart 3.13.3 or later. Please upgrade your Dart SDK.
+
+Having trouble? Try firebase [command] --help
+```
+
+</details>
+
+<details>
+    <summary>init with Dart v3.12.2 fails - ok</summary>
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js init functions --project demo-project
+
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/075cbe91fffb3c8a2410acd80a34a7f15b1477de/next-init
+
+
+=== Project Setup
+
+First, let's associate this project directory with a Firebase project.
+You can create multiple project aliases by running firebase use --add,
+
+Skipping Firebase project setup because a demo project is provided
+
+=== Functions Setup
+Let's create a new codebase for your functions.
+A directory corresponding to the codebase will be created in your project
+with sample code pre-configured.
+
+See https://firebase.google.com/docs/functions/organize-functions for
+more information on organizing your functions using codebases.
+
+Functions can be deployed with firebase deploy.
+
+✔ What language would you like to use to write Cloud Functions? Dart
+✔  Wrote functions/pubspec.yaml
+✔  Wrote functions/.gitignore
+✔  Wrote functions/analysis_options.yaml
+✔  Wrote functions/bin/server.dart
+✔ Do you want to install dependencies now? Yes
+Resolving dependencies...
+The current Dart SDK version is 3.12.2.
+
+Because my_function requires SDK version ^3.13.3, version solving failed.
+
+
+You can try the following suggestion to make the pubspec resolve:
+* Try using the Dart SDK version: 3.14.3. See https://dart.dev/get-dart.
+
+=== Agent Skills Setup
+If you are using an AI coding agent, Firebase Agent Skills make it an expert at Firebase.
+✔ Would you like to install agent skills for Firebase? No
+
+✔  Wrote configuration info to firebase.json
+✔  Wrote project information to .firebaserc
+✔  Wrote .gitignore
+
+✔  Firebase initialization complete!
+```
+
+</details>
+
+<details>
+    <summary>init with dart Dart 3.14.3 succeeds - ok</summary>
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js init functions --project demo-project
+
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/075cbe91fffb3c8a2410acd80a34a7f15b1477de/next-init-dart-3_14_3
+
+
+=== Project Setup
+
+First, let's associate this project directory with a Firebase project.
+You can create multiple project aliases by running firebase use --add,
+
+Skipping Firebase project setup because a demo project is provided
+
+=== Functions Setup
+Let's create a new codebase for your functions.
+A directory corresponding to the codebase will be created in your project
+with sample code pre-configured.
+
+See https://firebase.google.com/docs/functions/organize-functions for
+more information on organizing your functions using codebases.
+
+Functions can be deployed with firebase deploy.
+
+✔ What language would you like to use to write Cloud Functions? Dart
+✔  Wrote functions/pubspec.yaml
+✔  Wrote functions/.gitignore
+✔  Wrote functions/analysis_options.yaml
+✔  Wrote functions/bin/server.dart
+✔ Do you want to install dependencies now? Yes
+Resolving dependencies... (4.7s)
+Downloading packages... (4.8s)
++ _discoveryapis_commons 1.0.8
++ _fe_analyzer_shared 112.0.0
++ analyzer 14.8.0
++ args 2.7.0
++ asn1lib 1.6.9
++ async 2.13.1
++ build 4.0.11 (5.0.0 available)
++ build_config 1.3.3 (1.4.0 available)
++ build_daemon 4.1.7
++ build_runner 2.16.2+1 (2.17.2 available)
++ built_collection 5.1.2 (6.0.0 available)
++ built_value 8.13.1
++ checked_yaml 2.0.4
++ clock 1.1.3
++ collection 1.19.1
++ convert 3.1.2
++ crypto 3.0.8
++ dart_jsonwebtoken 3.4.1
++ dart_style 3.1.14
++ ffi 2.2.0
++ file 7.0.1
++ firebase_admin_sdk 0.6.0
++ firebase_functions 0.9.1
++ fixnum 1.1.1
++ glob 2.2.0
++ google_cloud 0.5.0
++ google_cloud_api 0.5.5 (0.6.0 available)
++ google_cloud_firestore 0.6.0
++ google_cloud_firestore_v1 0.5.5 (0.6.0 available)
++ google_cloud_logging 0.6.0+2 (0.7.0 available)
++ google_cloud_logging_type 0.5.5 (0.6.0 available)
++ google_cloud_logging_v2 0.5.5 (0.6.0 available)
++ google_cloud_longrunning 0.5.5 (0.6.0 available)
++ google_cloud_protobuf 0.5.5 (0.6.0 available)
++ google_cloud_rpc 0.6.0 (0.7.0 available)
++ google_cloud_shelf 0.6.1
++ google_cloud_storage 0.6.5 (0.7.0 available)
++ google_cloud_type 0.5.5 (0.6.0 available)
++ google_identity_services_web 0.3.3+1
++ googleapis 19.0.0
++ googleapis_auth 2.4.0
++ graphs 2.3.2
++ http 1.7.0
++ http2 3.2.0
++ http_multi_server 3.2.3
++ http_parser 4.1.3
++ intl 0.20.3
++ io 1.1.0
++ json_annotation 4.12.0
++ lints 6.1.0
++ logging 1.3.0
++ meta 1.19.0
++ mime 2.1.0
++ package_config 3.0.0
++ path 1.9.1
++ pem 2.0.6
++ petitparser 7.3.0
++ pointycastle 4.0.0
++ pool 1.5.3
++ protobuf 6.1.0
++ pub_semver 2.2.1
++ pubspec_parse 1.7.0
++ retry 3.1.2
++ shelf 1.4.3
++ shelf_web_socket 3.0.0
++ source_gen 4.3.1
++ source_span 1.10.2
++ stack_trace 1.12.2
++ stream_channel 2.1.4
++ stream_transform 2.1.2
++ string_scanner 1.4.1
++ term_glyph 1.2.2
++ typed_data 1.4.0
++ watcher 1.2.1
++ web 1.1.2
++ web_socket 1.0.1
++ web_socket_channel 3.0.3
++ yaml 3.1.4
++ yaml_edit 2.2.4
+Changed 79 dependencies!
+14 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+
+=== Agent Skills Setup
+If you are using an AI coding agent, Firebase Agent Skills make it an expert at Firebase.
+✔ Would you like to install agent skills for Firebase? No
+
+✔  Wrote configuration info to firebase.json
+✔  Wrote project information to .firebaserc
+✔  Wrote .gitignore
+
+✔  Firebase initialization complete!
+```
+
+</details>
+
+<details>
+    <summary>deplyment with dart Dart 3.14.3 succeeds - ok</summary>
+
+```
+ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js deploy --only functions --project PROJECT_ID
+
+=== Deploying to 'PROJECT_ID'...
+
+i  deploying functions
+i  functions: preparing codebase default for deployment
+i  functions: ensuring required API cloudfunctions.googleapis.com is enabled...
+i  functions: ensuring required API cloudbuild.googleapis.com is enabled...
+i  artifactregistry: ensuring required API artifactregistry.googleapis.com is enabled...
+i  functions: running build_runner...
+i  functions: building Dart linux-x64 bundle...
+i  functions: Dart build complete.
+i  functions: Loading and analyzing source code for codebase default to determine what to deploy
+i  functions: preparing functions directory for uploading...
+i  functions: packaged /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/075cbe91fffb3c8a2410acd80a34a7f15b1477de/next-init-dart-3_14_3/functions (3.01 MB) for uploading
+i  functions: ensuring required API cloudfunctions.googleapis.com is enabled...
+✔  functions: functions source uploaded successfully
+
+The following functions are found in your project but do not exist in your local source code:
+        hello-world(us-central1)
+        testprefix-helloWorld0(us-central1)
+        testprefix-helloWorld1(us-central1)
+
+If you are renaming a function or changing its region, it is recommended that you create the new function first before deleting the old one to prevent event loss. For more info, visit https://firebase.google.com/docs/functions/manage-functions#modify
+
+✔ Would you like to proceed with deletion? Selecting no will continue the rest of the deployments. No
+i  functions: creating Dart 3 (Cloud Run) function helloworld(us-central1)...
+✔  functions[helloworld(us-central1)] Successful create operation.
+Function URL (helloworld(us-central1)): https://helloworld-UID-uc.a.run.app
+
+✔  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/PROJECT_ID/overview
+```
+
+</details>
 
 ### 5b619c4dcaa2c967c323196a7d2997979cf59e18 - OK
 
@@ -93,10 +466,6 @@ Error: Task queue function name(s) dummy_function cannot be used as Cloud Tasks 
 ### bf4538ce300329a44bc93529f7c5a6e57351d8c0 - SKIP
 
 Commit Message: Merge branch 'main' into next
-
-<details>
-    <summary></summary>
-</details>
 
 ### 61fe8f2c2cacd5651852995d69b93959f0d53c01 - ODD
 
@@ -222,12 +591,133 @@ Having trouble? Try firebase [command] --help
 
 </details>
 
-### 083c17e1429106826d53193160bf2244e6d4a726 - TODO
+### 083c17e1429106826d53193160bf2244e6d4a726 - OK
 
 Commit Message: fix(apiv2): fall back to omitting x-goog-user-project on USER_PROJECT_DENIED (#11663)
 
+It works, but I can't test thoroughly. API calls are made with `x-goog-user-project`, and once a request with this header fails, it is omitted
+
 <details>
-    <summary></summary>
+    <summary>debug logs</summary>
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js deploy --only hosting --project PROJECT_ID --debug
+[2026-12-16T16:50:18.365Z] ----------------------------------------------------------------------
+[2026-12-16T16:50:18.373Z] Command:       /usr/local/bin/node /Users/USERNAME/Desktop/firebase-tools/breaking-firebase-tools-16/firebase-tools/lib/bin/firebase.js deploy --only hosting --project PROJECT_ID --debug
+[2026-12-16T16:50:18.373Z] CLI Version:   15.40.0
+[2026-12-16T16:50:18.374Z] Platform:      darwin
+[2026-12-16T16:50:18.374Z] Node Version:  v24.22.1
+[2026-12-16T16:50:18.374Z] Detected Agent: unknown
+[2026-12-16T16:50:18.374Z] Time:          Thu Dec 17 2026 00:50:18 GMT+0800 (Philippine Standard Time)
+[2026-12-16T16:50:18.374Z] ----------------------------------------------------------------------
+
+[2026-12-16T16:50:19.561Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[2026-12-16T16:50:19.561Z] > authorizing via signed-in user (EMAIL)
+[2026-12-16T16:50:19.561Z] [iam] checking project PROJECT_ID for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[2026-12-16T16:50:19.575Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:19.575Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:19.576Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:testIamPermissions [none]
+[2026-12-16T16:50:19.576Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:testIamPermissions  x-goog-user-project=PROJECT_ID
+[2026-12-16T16:50:19.576Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[2026-12-16T16:50:20.761Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:testIamPermissions 403
+[2026-12-16T16:50:20.761Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:testIamPermissions {"error":{"code":403,"message":"Caller does not have required permission to use project PROJECT_ID. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID and then retry. Propagation of the new permission may take a few minutes.","status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"USER_PROJECT_DENIED","domain":"googleapis.com","metadata":{"consoleUrl":"https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID","service":"cloudresourcemanager.googleapis.com","consumer":"projects/PROJECT_ID","containerInfo":"PROJECT_ID"}},{"@type":"type.googleapis.com/google.rpc.LocalizedMessage","locale":"en-US","message":"Caller does not have required permission to use project PROJECT_ID. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID and then retry. Propagation of the new permission may take a few minutes."},{"@type":"type.googleapis.com/google.rpc.Help","links":[{"description":"Google developer console IAM admin","url":"https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID"}]}]}}
+[2026-12-16T16:50:20.762Z] [iam] error while checking permissions, command may fail: Request to https://cloudresourcemanager.googleapis.com/v1/projects/PROJECT_ID:testIamPermissions had HTTP Error: 403, Caller does not have required permission to use project PROJECT_ID. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID and then retry. Propagation of the new permission may take a few minutes.
+[2026-12-16T16:50:20.765Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:20.765Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:20.765Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/PROJECT_ID/services/firebasehosting.googleapis.com [none]
+[2026-12-16T16:50:20.766Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/PROJECT_ID/services/firebasehosting.googleapis.com  x-goog-user-project=PROJECT_ID
+[2026-12-16T16:50:21.859Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/PROJECT_ID/services/firebasehosting.googleapis.com 403
+[2026-12-16T16:50:21.859Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/PROJECT_ID/services/firebasehosting.googleapis.com [omitted]
+[2026-12-16T16:50:21.859Z] [hosting] failed to ensure Hosting API is enabled: Request to https://serviceusage.googleapis.com/v1/projects/PROJECT_ID/services/firebasehosting.googleapis.com had HTTP Error: 403, Caller does not have required permission to use project PROJECT_ID. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID and then retry. Propagation of the new permission may take a few minutes.
+⚠  hosting: Unable to check whether firebasehosting.googleapis.com is enabled on project PROJECT_ID. Grant the caller the roles/serviceusage.serviceUsageConsumer role to check API enablement, or ensure the API is enabled at https://console.cloud.google.com/apis/library/firebasehosting.googleapis.com?project=PROJECT_ID if subsequent requests fail. 
+[2026-12-16T16:50:21.860Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:21.860Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:21.860Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/PROJECT_ID [none]
+[2026-12-16T16:50:21.860Z] >>> [apiv2][(partial)header] GET https://firebase.googleapis.com/v1beta1/projects/PROJECT_ID  x-goog-user-project=PROJECT_ID
+[2026-12-16T16:50:22.024Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/PROJECT_ID 403
+[2026-12-16T16:50:22.024Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/PROJECT_ID {"error":{"code":403,"message":"Caller does not have required permission to use project PROJECT_ID. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID and then retry. Propagation of the new permission may take a few minutes.","status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"USER_PROJECT_DENIED","domain":"googleapis.com","metadata":{"service":"firebase.googleapis.com","consoleUrl":"https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID","containerInfo":"PROJECT_ID","consumer":"projects/PROJECT_ID"}},{"@type":"type.googleapis.com/google.rpc.LocalizedMessage","locale":"en-US","message":"Caller does not have required permission to use project PROJECT_ID. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID and then retry. Propagation of the new permission may take a few minutes."},{"@type":"type.googleapis.com/google.rpc.Help","links":[{"description":"Google developer console IAM admin","url":"https://console.developers.google.com/iam-admin/iam?project=PROJECT_ID"}]}]}}
+[2026-12-16T16:50:22.025Z] *** [apiv2] x-goog-user-project (PROJECT_ID) was denied (missing serviceusage.services.use); retrying without x-goog-user-project and omitting it for subsequent requests in this session.
+[2026-12-16T16:50:22.025Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/PROJECT_ID [none]
+[2026-12-16T16:50:22.337Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/PROJECT_ID 200
+[2026-12-16T16:50:22.337Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/PROJECT_ID {"projectId":"PROJECT_ID","projectNumber":"PROJECT_NUMBER","displayName":"test-project","name":"projects/PROJECT_ID","resources":{"hostingSite":"PROJECT_ID","realtimeDatabaseInstance":"PROJECT_ID-default-rtdb","locationId":"us-central"},"state":"ACTIVE","labels":{"firebase":"enabled","firebaseworkflows/environment":"unspecified"},"etag":"1_966f6667-1338-44cc-9b89-e4dfd4de962a"}
+
+=== Deploying to 'PROJECT_ID'...
+
+i  deploying hosting 
+[2026-12-16T16:50:22.340Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:22.340Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:22.340Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID [none]
+[2026-12-16T16:50:24.209Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID 200
+[2026-12-16T16:50:24.209Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID {"name":"projects/PROJECT_ID/sites/PROJECT_ID","defaultUrl":"https://PROJECT_ID.web.app","type":"DEFAULT_SITE"}
+[2026-12-16T16:50:24.213Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:24.213Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:24.213Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions [none]
+[2026-12-16T16:50:24.213Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase"}}
+[2026-12-16T16:50:27.127Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions 200
+[2026-12-16T16:50:27.127Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions {"name":"projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462","status":"CREATED","config":{},"labels":{"deployment-tool":"cli-firebase"}}
+i  hosting[PROJECT_ID]: beginning deploy... 
+i  hosting[PROJECT_ID]: found 1 files in public 
+[2026-12-16T16:50:27.139Z] [hosting] uploading with 200 concurrency
+[2026-12-16T16:50:27.141Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:27.141Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:27.144Z] [hosting] hash cache [cHVibGlj] stored for 1 files
+[2026-12-16T16:50:27.144Z] [hosting][hash queue][FINAL] {"max":1,"min":1,"avg":1,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":4}
+[2026-12-16T16:50:27.145Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462:populateFiles [none]
+[2026-12-16T16:50:27.145Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462:populateFiles {"files":{"/index.html":"2ccd8576e0b122322b27d7b12cef4730603df7520a261f55ae1ae3e085b646e9"}}
+i  hosting: adding files to version [0/1] (0%) 
+[2026-12-16T16:50:29.285Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462:populateFiles 200
+[2026-12-16T16:50:29.286Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462:populateFiles {"uploadUrl":"https://upload-firebasehosting.googleapis.com/upload/sites/PROJECT_ID/versions/6adc7880f06c9462/files"}
+[2026-12-16T16:50:29.286Z] [hosting][populate queue][FINAL] {"max":2145,"min":2145,"avg":2145,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":2145}
+[2026-12-16T16:50:29.286Z] [hosting] uploads queued: 0
+[2026-12-16T16:50:29.286Z] [hosting][upload queue][FINAL] {"max":0,"min":9999999999,"avg":0,"active":0,"complete":0,"success":0,"errored":0,"retried":0,"total":0,"elapsed":1797439829286}
+i  hosting: upload complete 
+✔  hosting[PROJECT_ID]: file upload complete 
+[2026-12-16T16:50:29.287Z] [hosting] deploy completed after 2158ms
+[2026-12-16T16:50:29.287Z] [
+  {
+    "config": {
+      "public": "public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ],
+      "site": "PROJECT_ID"
+    },
+    "version": "projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462"
+  }
+]
+i  hosting[PROJECT_ID]: finalizing version... 
+[2026-12-16T16:50:29.289Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:29.289Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:29.290Z] >>> [apiv2][query] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462 updateMask=status%2Cconfig
+[2026-12-16T16:50:29.290Z] >>> [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462 {"status":"FINALIZED","config":{"rewrites":[{"glob":"**","path":"/index.html"}]}}
+[2026-12-16T16:50:32.155Z] <<< [apiv2][status] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462 200
+[2026-12-16T16:50:32.156Z] <<< [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462 {"name":"projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462","status":"FINALIZED","config":{"rewrites":[{"glob":"**","path":"/index.html"}]},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-16T16:50:25.038806Z","createUser":{"email":"EMAIL"},"finalizeTime":"2026-12-16T16:50:31.870085Z","finalizeUser":{"email":"EMAIL"}}
+[2026-12-16T16:50:32.156Z] [hosting] finalized version for PROJECT_ID:[object Object]
+✔  hosting[PROJECT_ID]: version finalized 
+i  hosting[PROJECT_ID]: releasing new version... 
+[2026-12-16T16:50:32.156Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:32.156Z] Checked if tokens are valid: true, expires at: 1797442697291
+[2026-12-16T16:50:32.158Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/channels/live/releases versionName=projects%2FPROJECT_ID%2Fsites%2FPROJECT_ID%2Fversions%2F6adc7880f06c9462
+[2026-12-16T16:50:32.158Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/channels/live/releases {}
+[2026-12-16T16:50:35.432Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/channels/live/releases 200
+[2026-12-16T16:50:35.432Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/PROJECT_ID/sites/PROJECT_ID/channels/live/releases {"name":"projects/PROJECT_ID/sites/PROJECT_ID/channels/live/releases/1797439833404000","version":{"name":"projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462","status":"FINALIZED","config":{"rewrites":[{"glob":"**","path":"/index.html"}]},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-16T16:50:25.038806Z","createUser":{"email":"EMAIL","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJChijL2s-fHowphWxKTJg0b5S4JImqEZ9-uFAWFh1m0fKOBA=mo"},"finalizeTime":"2026-12-16T16:50:31.870085Z","finalizeUser":{"email":"EMAIL","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJChijL2s-fHowphWxKTJg0b5S4JImqEZ9-uFAWFh1m0fKOBA=mo"}},"type":"DEPLOY","releaseTime":"2026-12-16T16:50:33.404Z","releaseUser":{"email":"EMAIL","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJChijL2s-fHowphWxKTJg0b5S4JImqEZ9-uFAWFh1m0fKOBA=mo"}}
+[2026-12-16T16:50:35.433Z] [hosting] release: {"name":"projects/PROJECT_ID/sites/PROJECT_ID/channels/live/releases/1797439833404000","version":{"name":"projects/PROJECT_ID/sites/PROJECT_ID/versions/6adc7880f06c9462","status":"FINALIZED","config":{"rewrites":[{"glob":"**","path":"/index.html"}]},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-16T16:50:25.038806Z","createUser":{"email":"EMAIL","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJChijL2s-fHowphWxKTJg0b5S4JImqEZ9-uFAWFh1m0fKOBA=mo"},"finalizeTime":"2026-12-16T16:50:31.870085Z","finalizeUser":{"email":"EMAIL","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJChijL2s-fHowphWxKTJg0b5S4JImqEZ9-uFAWFh1m0fKOBA=mo"}},"type":"DEPLOY","releaseTime":"2026-12-16T16:50:33.404Z","releaseUser":{"email":"EMAIL","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJChijL2s-fHowphWxKTJg0b5S4JImqEZ9-uFAWFh1m0fKOBA=mo"}}
+✔  hosting[PROJECT_ID]: release complete 
+
+✔  Deploy complete! 
+
+Project Console: https://console.firebase.google.com/project/PROJECT_ID/overview
+Hosting URL: https://PROJECT_ID.web.app
+```
+
 </details>
 
 ### c3d60d305a723d6a15460786aab4542f3269a35d - OK
@@ -245,7 +735,7 @@ Error: extensions is not a supported feature; must be one of dataconnect, firest
 
 </details>
 
-### 796d253e107414120fffe5d9c0ca757e41eab749 - SKIPPED
+### 796d253e107414120fffe5d9c0ca757e41eab749 - SKIP
 
 Commit Message: refactor(mcp)!: remove canned MCP prompts (#11688)
 
@@ -289,19 +779,17 @@ cache-control: private
 
 </details>
 
-### 52d69bb941848323eeb7c0c4a21c32346f9a8d02 - SKIPPED
+### 52d69bb941848323eeb7c0c4a21c32346f9a8d02 - SKIP
 
 Commit Message: fix(deps): update ws to ^8.23.0 (GHSA-37g9-w4hg-h9qr) (#11689)
 
 note: Skipping this as this moslty involed package update - https://github.com/firebase/firebase-tools/pull/11689
 
-### a226d8aa90eccffeaec1877fd746ce3da7b55f36 - TODO
+### a226d8aa90eccffeaec1877fd746ce3da7b55f36 - SKIP
 
 Commit Message: feat(apiv2)!: default API calls to set x-goog-user-project (#11646)
 
-<details>
-    <summary></summary>
-</details>
+This change and 083c17e1429106826d53193160bf2244e6d4a726(PR https://github.com/firebase/firebase-tools/pull/11663) can be tested as 1 as these are 2 PRs that work together
 
 ### 0f481969dd8b1816ef5e489040e2606d32a5631d - OK
 
@@ -926,4 +1414,6 @@ Test if commands can be invoked as expected
 
 </details>
 
-### Test Firepit buils - TODO
+### Test Firepit buils - SKIP
+
+The firepit major change was merged to main in https://github.com/firebase/firebase-tools/pull/11508, so the changes are actually live in prod and not on next

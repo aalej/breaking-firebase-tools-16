@@ -22,8 +22,4 @@ for (let commitHash of Object.keys(commitJson)) {
     console.log(`### ${commitHash.replace("$", "")}`)
     console.log(`Commit Message: ${commitJson[commitHash]}`)
     console.log()
-    console.log(`Testing:`)
-    console.log(`---`)
-    console.log(`---`)
-    console.log()
 }

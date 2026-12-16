@@ -1,0 +1,7 @@
+/* some new comment 123 */
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null"
+  }
+}
