@@ -200,6 +200,8 @@ i  emulators: Detected demo project ID "demo-project", emulated services will us
 Error: Extensions Emulator is running but Functions emulator is not. This should never happen.
 ```
 
+</details>
+
 #### Fix for the Extensions emulator starting issue
 
 PR - https://github.com/firebase/firebase-tools/pull/11752
@@ -217,8 +219,6 @@ Error: 'prefix' is not supported in firebase.json functions configuration.
 
 Having trouble? Try firebase [command] --help
 ```
-
-</details>
 
 </details>
 
