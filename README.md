@@ -6,6 +6,8 @@ SKIP - Skipped due to no meaningful change
 
 ODD - Has behavior that is ODD, not a bug though, just something worth noting
 
+FIXED - Something was done to update the behavior
+
 ## Commits to test
 
 ```json
@@ -162,7 +164,7 @@ Error: Extension ref is required to install. To see a full list of available ext
 
 </details>
 
-### 79512a1241843a5ed8456249f68f004e246d1575 - OK(PARTIAL) also ODD
+### 79512a1241843a5ed8456249f68f004e246d1575 - FIXED
 
 Commit Message: refactor(functions)!: disallow unannounced remoteSource, configDir, and prefix in firebase.json (#11645)
 
@@ -197,6 +199,26 @@ i  emulators: Detected demo project ID "demo-project", emulated services will us
 
 Error: Extensions Emulator is running but Functions emulator is not. This should never happen.
 ```
+
+#### Fix for the Extensions emulator starting issue
+
+PR - https://github.com/firebase/firebase-tools/pull/11752
+
+<details>
+    <summary>the Extention Emulator error no longer appears when starting the emulators</summary
+
+```
+$ node /Users/USERNAME/Desktop/firebase-tools/git-clone/firebase-tools/lib/bin/firebase.js emulators:start --project demo-project
+i  emulators: Starting emulators: functions, extensions
+i  emulators: Detected demo project ID "demo-project", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  emulators: Shutting down emulators.
+
+Error: 'prefix' is not supported in firebase.json functions configuration.
+
+Having trouble? Try firebase [command] --help
+```
+
+</details>
 
 </details>
 
